@@ -23,9 +23,10 @@ col+=stars*.35*s;
 float vig=smoothstep(1.25,.35,length(uv-vec2(.5,.45)));
 col*=mix(.72,1.,vig);
 gl_FragColor=vec4(col,1.);}`;
-let c=null,gl=null,pr=null,uR=null,uT=null,uS=null,raf=0,frozen=false,readyMarked=false;
+let c=null,gl=null,pr=null,uR=null,uT=null,uS=null,raf=0,frozen=false,readyMarked=false,stableFrames=0;
+function markReady(){if(!readyMarked){readyMarked=true;document.documentElement.setAttribute('data-aurora-ready','1')}}
 function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
-function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.uniform1f(uS,mobile.matches?0.:1.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(!readyMarked){readyMarked=true;document.documentElement.setAttribute('data-aurora-ready','1')}}
+function draw(ms,immediate){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.uniform1f(uS,mobile.matches?0.:1.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(!readyMarked){if(immediate||reduced||frozen){markReady()}else{stableFrames+=1;if(stableFrames>=2)markReady()}}}
 /* Step 7: phones/coarse pointers use the static CSS backdrop (assets/aurora-mobile.jpg) and never create a WebGL context. Desktop keeps 0.6 scale at full refresh rate and pauses while the tab is hidden. */
 function size(){if(!gl)return;const s=.6;c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);if((reduced||frozen)&&!raf&&!document.hidden)draw(performance.now())}
 function frame(ms){
@@ -38,21 +39,28 @@ function start(){if(!gl||!allowWebgl()||raf||document.hidden||frozen)return;raf=
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 function init(){
   if(gl||!allowWebgl())return;
-  c=document.createElement('canvas');c.id='aurora-bg';
-  const stage=document.getElementById('bg-stage');
-  (stage||document.body).prepend(c);
-  gl=c.getContext('webgl');
-  if(!gl){c.remove();c=null;document.documentElement.setAttribute('data-webgl-fallback','1');return}
-  document.documentElement.removeAttribute('data-webgl-fallback');
-  pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  uR=gl.getUniformLocation(pr,'r');uT=gl.getUniformLocation(pr,'t');uS=gl.getUniformLocation(pr,'s');
-  window.__AURORA_STAR_UNIFORM=mobile.matches?0:1;
-  size();if(!reduced&&!frozen)start();
+  window.__PREVIEW_BUSY=true;
+  try{
+    c=document.createElement('canvas');c.id='aurora-bg';
+    const stage=document.getElementById('bg-stage');
+    (stage||document.body).prepend(c);
+    gl=c.getContext('webgl');
+    if(!gl){c.remove();c=null;document.documentElement.setAttribute('data-webgl-fallback','1');return}
+    document.documentElement.removeAttribute('data-webgl-fallback');
+    pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    uR=gl.getUniformLocation(pr,'r');uT=gl.getUniformLocation(pr,'t');uS=gl.getUniformLocation(pr,'s');
+    window.__AURORA_STAR_UNIFORM=mobile.matches?0:1;
+    stableFrames=0;
+    size();
+    if(!reduced&&!frozen)start();
+  }finally{
+    requestAnimationFrame(()=>{window.__PREVIEW_BUSY=false});
+  }
 }
-function destroy(){stop();readyMarked=false;document.documentElement.removeAttribute('data-aurora-ready');if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null;uS=null}
+function destroy(){stop();readyMarked=false;stableFrames=0;document.documentElement.removeAttribute('data-aurora-ready');if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null;uS=null}
 function sync(){if(!allowWebgl())destroy();else init()}
 addEventListener('preview:degraded',()=>{frozen=true;stop();if(gl&&!document.hidden)draw(performance.now());});
 addEventListener('resize',()=>{if(gl)size()});

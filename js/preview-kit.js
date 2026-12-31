@@ -145,6 +145,11 @@
 
   function watchFrame(now) {
     if (tripped) return;
+    if (window.__PREVIEW_BUSY) {
+      lastFrame = now;
+      window.requestAnimationFrame(watchFrame);
+      return;
+    }
     if (watchStart === 0) {
       watchStart = now;
       lastFrame = now;
@@ -168,17 +173,36 @@
     }
   }
 
-  function beginWatchAfterStableFrame() {
-    window.requestAnimationFrame(function () {
+  function waitForAuroraThenWatch() {
+    var started = false;
+    var kick = function () {
+      if (started) return;
+      started = true;
       window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(watchFrame);
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(watchFrame);
+        });
       });
-    });
+    };
+    if (!hasCandidate || root.getAttribute('data-aurora-ready') === '1') {
+      kick();
+      return;
+    }
+    var pollStart = performance.now();
+    var poll = function () {
+      if (started) return;
+      if (root.getAttribute('data-aurora-ready') === '1' || performance.now() - pollStart > 1200) {
+        kick();
+      } else {
+        window.setTimeout(poll, 80);
+      }
+    };
+    poll();
   }
 
   if (document.readyState === 'complete') {
-    beginWatchAfterStableFrame();
+    waitForAuroraThenWatch();
   } else {
-    window.addEventListener('load', beginWatchAfterStableFrame, { once: true });
+    window.addEventListener('load', waitForAuroraThenWatch, { once: true });
   }
 })();

@@ -55,37 +55,50 @@
     lang = next === 'ar' ? 'ar' : 'en';
     html.lang = lang;
     html.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    $$('[data-i18n]').forEach((node) => {
-      const value = text(node.dataset.i18n);
-      if (value !== '') {
-        if (value.includes('<bdi')) {
-          node.innerHTML = safeHtmlWithBdi(value);
-        } else {
-          node.textContent = value;
+    const skipStaticEn = Boolean(opts.initialBoot && lang === 'en');
+    if (!skipStaticEn) {
+      $$('[data-i18n]').forEach((node) => {
+        const value = text(node.dataset.i18n);
+        if (value !== '') {
+          if (value.includes('<bdi')) {
+            node.innerHTML = safeHtmlWithBdi(value);
+          } else {
+            node.textContent = value;
+          }
         }
-      }
-    });
-    renderFocusDescriptions();
+      });
+      renderFocusDescriptions();
 
-    $$('[data-i18n-aria]').forEach((node) => {
-      const value = text(node.dataset.i18nAria);
-      if (value) node.setAttribute('aria-label', value);
-    });
-    const menuButton = $('#menu-toggle');
-    if (menuButton) menuButton.setAttribute('aria-label', text(menuButton.getAttribute('aria-expanded') === 'true' ? 'nav.menuClose' : 'nav.menuOpen'));
-    document.title = lang === 'ar' ? 'فارس يحيى غزواني — أعمال مختارة' : 'Faris Yahya Ghazwani — Selected Work';
+      $$('[data-i18n-aria]').forEach((node) => {
+        const value = text(node.dataset.i18nAria);
+        if (value) node.setAttribute('aria-label', value);
+      });
+      const menuButton = $('#menu-toggle');
+      if (menuButton) menuButton.setAttribute('aria-label', text(menuButton.getAttribute('aria-expanded') === 'true' ? 'nav.menuClose' : 'nav.menuOpen'));
+      document.title = lang === 'ar' ? 'فارس يحيى غزواني — أعمال مختارة' : 'Faris Yahya Ghazwani — Selected Work';
+      renderHeroName();
+    }
     storageSet('faris_creative_language', lang);
-    renderHeroName();
     renderContactData();
     const finishBelowFold = () => {
-      renderProjects();
-      renderSkills();
-      if (dialog?.open && currentProjectId) renderCase(currentProjectId);
-      isolateArabicNumbers();
-      if (opts.deferBelowFold) updateScrollState();
+      window.__PREVIEW_BUSY = true;
+      try {
+        renderProjects();
+        renderSkills();
+        if (dialog?.open && currentProjectId) renderCase(currentProjectId);
+        if (!skipStaticEn) isolateArabicNumbers();
+        if (opts.deferBelowFold) updateScrollState();
+      } finally {
+        window.requestAnimationFrame(() => { window.__PREVIEW_BUSY = false; });
+      }
     };
     if (opts.deferBelowFold) {
-      window.requestAnimationFrame(() => window.requestAnimationFrame(finishBelowFold));
+      // Yield past WebGL shader compile on frame 2, then render below-fold cards when idle.
+      const scheduleIdle = () => {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(finishBelowFold, { timeout: 600 });
+        else window.setTimeout(finishBelowFold, 120);
+      };
+      window.setTimeout(scheduleIdle, 90);
     } else {
       finishBelowFold();
     }
@@ -660,10 +673,27 @@
   function observeReveals(root = document) {
     const nodes = $$('.reveal:not([data-reveal-bound])', root);
     const allowMobileReveals = previewHas('reveals');
+    const isMobileCandidate = mobileSafeQuery.matches && previewHas('candidate');
     if ((mobileSafeQuery.matches && !allowMobileReveals) || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       nodes.forEach((node) => node.classList.add('is-visible'));
       return;
     }
+    const toObserve = [];
+    const fold = window.innerHeight * 0.95;
+    nodes.forEach((node) => {
+      if (isMobileCandidate) {
+        const inHero = Boolean(node.closest('.hero'));
+        const aboveFold = node.getBoundingClientRect().top < fold;
+        if (inHero || aboveFold) {
+          node.classList.add('is-visible');
+          node.dataset.revealBound = 'true';
+          return;
+        }
+        node.classList.add('reveal-armed');
+      }
+      toObserve.push(node);
+    });
+    if (!toObserve.length) return;
     const observer = new IntersectionObserver((entries, current) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -672,13 +702,13 @@
         }
       });
     }, { threshold: .12, rootMargin: '0px 0px -30px 0px' });
-    nodes.forEach((node) => {
+    toObserve.forEach((node) => {
       node.dataset.revealBound = 'true';
       observer.observe(node);
     });
-    if (mobileSafeQuery.matches && allowMobileReveals && nodes.length) {
+    if (mobileSafeQuery.matches && allowMobileReveals && toObserve.length) {
       window.setTimeout(() => {
-        nodes.forEach((node) => {
+        toObserve.forEach((node) => {
           node.classList.add('is-visible');
           observer.unobserve(node);
         });
@@ -868,7 +898,7 @@
   bindHeroMotion();
   document.body.classList.add('motion-ready');
   observeReveals();
-  applyLanguage(lang, { deferBelowFold: true });
+  applyLanguage(lang, { deferBelowFold: true, initialBoot: true });
   if (reduceMotionQuery.addEventListener) reduceMotionQuery.addEventListener('change', updateScrollState);
   else if (reduceMotionQuery.addListener) reduceMotionQuery.addListener(updateScrollState);
   if (mobileSafeQuery.addEventListener) mobileSafeQuery.addEventListener('change', updateScrollState);
