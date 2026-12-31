@@ -201,6 +201,9 @@
     if (cfg.preset === 'kit') {
       lines.push('KitDegraded: ' + (window.__KIT_DEGRADED ? 'YES (' + (window.__KIT_DEGRADED_REASON || '') + ')' : 'no'));
     }
+    if (cfg.preset === 'candidate') {
+      lines.push('CandidateDegraded: ' + (window.__CANDIDATE_DEGRADED ? 'YES (' + (window.__CANDIDATE_DEGRADED_REASON || '') + ')' : 'no'));
+    }
     lines.push('');
 
     var shown = 0;

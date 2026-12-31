@@ -1071,14 +1071,14 @@ html:not([data-feat-orbit="1"]) .hero .sc-dot{filter:none!important}
 html:not([data-feat-reveals="1"]) .hero-name .word-reveal{filter:none!important}
 html:not([data-feat-micro="1"]) .neural-art,
 html:not([data-feat-micro="1"]) .network-nodes circle{filter:none!important}
-html:not([data-preset="full"]) .skill-sheen,
-html:not([data-preset="full"]) .story-ambient,
-html:not([data-preset="full"]) .award-tag-star svg,
-html:not([data-preset="full"]) .award-tag-title,
-html:not([data-preset="full"]) .story-section .award-mark svg,
-html:not([data-preset="full"]) .platform-icon,
-html:not([data-preset="full"]) .resume-icon,
-html:not([data-preset="full"]) .skill-logo{filter:none!important}
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .skill-sheen,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .story-ambient,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .award-tag-star svg,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .award-tag-title,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .story-section .award-mark svg,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .platform-icon,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .resume-icon,
+html:not([data-preset="full"]):not([data-feat-candidate="1"]) .skill-logo{filter:none!important}
 
 /* Animation kills split by feature (explicit selectors so pseudo-elements match) */
 html:not([data-feat-nebula="1"]) .ambient{animation:none!important}
@@ -1229,4 +1229,53 @@ html[data-feat-kit="1"][data-kit-degraded="1"] .hero-name .word-reveal,
 html[data-feat-kit="1"][data-kit-degraded="1"] .stage-core .orb-wrap,
 html[data-feat-kit="1"][data-kit-degraded="1"] .orbit-node{animation:none!important}
 html[data-feat-kit="1"][data-kit-degraded="1"] body .reveal.kit-reveal-pending{opacity:1!important;transform:none!important;transition:none!important}
+}
+
+/* ===== ?preset=candidate: release candidate (baked hero-aurora, full motion minus hero-aurora, mobile chip & footer fixes) ===== */
+html[data-feat-candidate="1"] .hero-aurora{display:block!important;background:url('../assets/hero-aurora-baked.webp') center top/100% 100% no-repeat;-webkit-mask-image:none!important;mask-image:none!important}
+html[data-feat-candidate="1"] .hero-aurora .ha-blob,
+html[data-feat-candidate="1"] .hero-aurora .ha-ribbons,
+html[data-feat-candidate="1"] .hero-aurora .ha-vignette{display:none!important;animation:none!important;filter:none!important;mix-blend-mode:normal!important}
+html[data-candidate-degraded="1"] .hero-aurora{display:none!important}
+@media(max-width:820px),(hover:none) and (pointer:coarse){
+html[data-feat-candidate="1"] .hero-aurora{background-size:cover;background-position:center top}
+}
+@media(max-width:620px){
+html[data-feat-candidate="1"] body #hero-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:start;gap:10px;min-height:0;padding-top:6px;padding-bottom:8px}
+html[data-feat-candidate="1"] body #hero-stage .stage-core{grid-column:1/-1;justify-self:center;width:min(200px,54vw);margin-block:-8px 4px;translate:none;scale:.8}
+html[data-feat-candidate="1"] body #hero-stage .stage-orbit{top:88px;left:50%}
+html[data-feat-candidate="1"] body #hero-stage .stage-orbit.orbit-one{width:min(210px,56vw);height:min(210px,56vw)}
+html[data-feat-candidate="1"] body #hero-stage .stage-orbit.orbit-two{width:min(168px,45vw);height:min(168px,45vw)}
+html[data-feat-candidate="1"] body #hero-stage .orbit-node{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;width:100%;min-width:0;translate:none!important;opacity:1}
+html[data-feat-candidate="1"] body #hero-stage .orbit-node.is-active{grid-column:1/-1}
+html[data-feat-candidate="1"] body #hero-stage:has(.float-chip.is-expanded) .orbit-node:not(.is-active){opacity:.62;translate:none!important}
+html[data-feat-candidate="1"] body #hero-stage .float-chip,
+html[data-feat-candidate="1"] body #hero-stage .float-chip.is-expanded,
+html[dir="rtl"][data-feat-candidate="1"] body #hero-stage .float-chip,
+html[dir="rtl"][data-feat-candidate="1"] body #hero-stage .float-chip.is-expanded{width:100%!important;max-width:100%!important;min-width:0!important;min-height:46px;padding:8px 10px;box-sizing:border-box;overflow:hidden;transform:none!important}
+html[data-feat-candidate="1"] body #hero-stage .sphere-pill-header,
+html[dir="rtl"][data-feat-candidate="1"] body #hero-stage .sphere-pill-header{display:flex;align-items:center;width:100%;min-width:0;max-width:100%;gap:6px;white-space:normal}
+html[data-feat-candidate="1"] body #hero-stage .chip-icon{flex:0 0 18px;width:18px;height:18px}
+html[data-feat-candidate="1"] body #hero-stage .chip-icon svg{width:18px;height:18px}
+html[data-feat-candidate="1"] body #hero-stage .chip-title,
+html[dir="rtl"][data-feat-candidate="1"] body #hero-stage .chip-title{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:.7rem;line-height:1.28}
+html[data-feat-candidate="1"] body #hero-stage .sphere-pill-body{inline-size:100%;max-inline-size:100%;width:100%}
+html[data-feat-candidate="1"] body #hero-stage .sphere-pill-desc{max-width:100%;width:100%;white-space:normal;overflow-wrap:break-word;font-size:.72rem;line-height:1.45}
+html[data-feat-candidate="1"] body #hero-stage .float-chip.is-expanded .sphere-pill-body{max-inline-size:100%}
+html[data-feat-candidate="1"] body #hero-stage .orbit-node-ai .float-chip.is-expanded,
+html[data-feat-candidate="1"] body #hero-stage .orbit-node-data .float-chip.is-expanded,
+html[data-feat-candidate="1"] body #hero-stage .orbit-node-frontend .float-chip.is-expanded,
+html[data-feat-candidate="1"] body #hero-stage .orbit-node-apps .float-chip.is-expanded{transform:none!important}
+/* Raise Grid Rise footer tiles slightly on mobile without covering footer text/links */
+html[data-feat-candidate="1"] body .grid-rise{height:200px;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 72%,rgba(0,0,0,.38) 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 72%,rgba(0,0,0,.38) 100%)}
+html[data-feat-candidate="1"] body .site-footer .footer-inner{margin-top:-44px;padding-block:0 26px}
+}
+@media(max-width:360px){
+html[data-feat-candidate="1"] body #hero-stage{gap:8px}
+html[data-feat-candidate="1"] body #hero-stage .float-chip,
+html[dir="rtl"][data-feat-candidate="1"] body #hero-stage .float-chip{padding:7px 8px}
+html[data-feat-candidate="1"] body #hero-stage .chip-title,
+html[dir="rtl"][data-feat-candidate="1"] body #hero-stage .chip-title{font-size:.64rem;line-height:1.25}
+html[data-feat-candidate="1"] body #hero-stage .chip-icon{flex:0 0 16px;width:16px;height:16px}
+html[data-feat-candidate="1"] body #hero-stage .chip-icon svg{width:16px;height:16px}
 }

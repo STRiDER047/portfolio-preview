@@ -49,6 +49,7 @@ function init(){
 }
 function destroy(){stop();if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null}
 function sync(){if(!allowWebgl())destroy();else init()}
+addEventListener('preview:degraded',destroy);
 addEventListener('resize',()=>{if(gl)size()});
 if(mobile.addEventListener)mobile.addEventListener('change',sync);
 else if(mobile.addListener)mobile.addListener(sync);

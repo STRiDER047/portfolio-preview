@@ -787,12 +787,13 @@
     const draw = (now) => {
       if (!running) return;
       const t = (now - started) / 1000;
+      const ampScale = (mobileSafeQuery.matches && previewHas('candidate')) ? 0.45 : 1;
       smoothX += (pointerX - smoothX) * .07;
       smoothY += (pointerY - smoothY) * .07;
       nodes.forEach((item) => {
         const locked = stage.dataset.activeFocus === item.key;
-        const tx = locked ? 0 : item.ax * Math.sin(t * (Math.PI * 2 / 6.7) * item.fx + item.phaseX) + smoothX * 8 * item.depth;
-        const ty = locked ? 0 : item.ay * Math.cos(t * (Math.PI * 2 / 8.3) * item.fy + item.phaseY) + smoothY * 8 * item.depth;
+        const tx = locked ? 0 : (item.ax * ampScale) * Math.sin(t * (Math.PI * 2 / 6.7) * item.fx + item.phaseX) + smoothX * 8 * item.depth;
+        const ty = locked ? 0 : (item.ay * ampScale) * Math.cos(t * (Math.PI * 2 / 8.3) * item.fy + item.phaseY) + smoothY * 8 * item.depth;
         item.x += (tx - item.x) * (locked ? .13 : .07);
         item.y += (ty - item.y) * (locked ? .13 : .07);
         item.node.style.transform = `translate3d(${item.x.toFixed(2)}px,${item.y.toFixed(2)}px,0)`;
@@ -801,6 +802,14 @@
       updateConnector();
       frame = requestAnimationFrame(draw);
     };
+    window.addEventListener('preview:degraded', () => {
+      stop();
+      nodes.forEach(({ node }) => { node.style.transform = 'none'; });
+      if (orbWrap) orbWrap.style.transform = '';
+      WORLD_VARS.forEach((name) => { if (html.style.getPropertyValue(name)) html.style.removeProperty(name); });
+      if (html.style.getPropertyValue('--hero-depth')) html.style.removeProperty('--hero-depth');
+      updateConnector();
+    });
     const start = () => {
       stop();
       if (reduceMotion.matches) {

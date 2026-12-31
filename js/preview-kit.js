@@ -4,117 +4,120 @@
   var mobileSafe = window.matchMedia('(max-width:820px), (hover:none) and (pointer:coarse)').matches;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasKit = Boolean(window.__previewHas && window.__previewHas('kit'));
-  if (!mobileSafe || !hasKit || reduced) return;
+  var hasCandidate = Boolean(window.__previewHas && window.__previewHas('candidate'));
+  if (!mobileSafe || (!hasKit && !hasCandidate) || reduced) return;
 
   var root = document.documentElement;
-  window.__KIT_DEGRADED = false;
+  if (hasKit) window.__KIT_DEGRADED = false;
+  if (hasCandidate) window.__CANDIDATE_DEGRADED = false;
 
-  // 1. One-shot hero entrance after first paint (transform + opacity only, no blur)
-  window.requestAnimationFrame(function () {
+  if (hasKit) {
+    // 1. One-shot hero entrance after first paint (transform + opacity only, no blur)
     window.requestAnimationFrame(function () {
-      root.classList.add('kit-enter');
-      window.setTimeout(function () {
-        root.classList.remove('kit-enter');
-      }, 1700);
+      window.requestAnimationFrame(function () {
+        root.classList.add('kit-enter');
+        window.setTimeout(function () {
+          root.classList.remove('kit-enter');
+        }, 1700);
+      });
     });
-  });
 
-  // 2. Fail-open scroll reveals (below the initial viewport only, max 3 concurrent)
-  function initReveals() {
-    var nodes = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-    var pending = [];
-    var fold = window.innerHeight * 1.05;
-    for (var i = 0; i < nodes.length; i += 1) {
-      var rect = nodes[i].getBoundingClientRect();
-      if (rect.top > fold) {
-        nodes[i].classList.add('kit-reveal-pending');
-        pending.push(nodes[i]);
+    // 2. Fail-open scroll reveals (below the initial viewport only, max 3 concurrent)
+    function initReveals() {
+      var nodes = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+      var pending = [];
+      var fold = window.innerHeight * 1.05;
+      for (var i = 0; i < nodes.length; i += 1) {
+        var rect = nodes[i].getBoundingClientRect();
+        if (rect.top > fold) {
+          nodes[i].classList.add('kit-reveal-pending');
+          pending.push(nodes[i]);
+        }
       }
-    }
-    if (!pending.length) return;
+      if (!pending.length) return;
 
-    var revealAll = function () {
-      for (var j = 0; j < pending.length; j += 1) {
-        pending[j].classList.add('kit-reveal-in');
-        pending[j].classList.remove('kit-reveal-pending');
+      var revealAll = function () {
+        for (var j = 0; j < pending.length; j += 1) {
+          pending[j].classList.add('kit-reveal-in');
+          pending[j].classList.remove('kit-reveal-pending');
+        }
+      };
+
+      if (!('IntersectionObserver' in window)) {
+        revealAll();
+        return;
       }
-    };
 
-    if (!('IntersectionObserver' in window)) {
-      revealAll();
-      return;
-    }
+      var activeCount = 0;
+      var queue = [];
+      var observer = new IntersectionObserver(function (entries) {
+        for (var k = 0; k < entries.length; k += 1) {
+          if (!entries[k].isIntersecting) continue;
+          var el = entries[k].target;
+          observer.unobserve(el);
+          queue.push(el);
+        }
+        drain();
+      }, { threshold: 0.08, rootMargin: '0px 0px -18px 0px' });
 
-    var activeCount = 0;
-    var queue = [];
-    var observer = new IntersectionObserver(function (entries) {
-      for (var k = 0; k < entries.length; k += 1) {
-        if (!entries[k].isIntersecting) continue;
-        var el = entries[k].target;
-        observer.unobserve(el);
-        queue.push(el);
+      function drain() {
+        while (activeCount < 3 && queue.length) {
+          var el = queue.shift();
+          activeCount += 1;
+          el.classList.add('kit-reveal-in');
+          (function (node) {
+            window.setTimeout(function () {
+              node.classList.remove('kit-reveal-pending');
+              activeCount = Math.max(0, activeCount - 1);
+              drain();
+            }, 340);
+          })(el);
+        }
       }
-      drain();
-    }, { threshold: 0.08, rootMargin: '0px 0px -18px 0px' });
 
-    function drain() {
-      while (activeCount < 3 && queue.length) {
-        var el = queue.shift();
-        activeCount += 1;
-        el.classList.add('kit-reveal-in');
-        (function (node) {
-          window.setTimeout(function () {
-            node.classList.remove('kit-reveal-pending');
-            activeCount = Math.max(0, activeCount - 1);
-            drain();
-          }, 340);
-        })(el);
+      for (var m = 0; m < pending.length; m += 1) {
+        observer.observe(pending[m]);
       }
+
+      // Hard fail-open timer so content can never stay hidden
+      window.setTimeout(function () {
+        observer.disconnect();
+        revealAll();
+      }, 4000);
     }
 
-    for (var m = 0; m < pending.length; m += 1) {
-      observer.observe(pending[m]);
-    }
-
-    // Hard fail-open timer so content can never stay hidden
-    window.setTimeout(function () {
-      observer.disconnect();
-      revealAll();
-    }, 4000);
-  }
-
-  // Run after app.js renders dynamic project/skill cards (defer runs before inline end-body scripts)
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        window.setTimeout(initReveals, 60);
+      }, { once: true });
+    } else {
       window.setTimeout(initReveals, 60);
-    }, { once: true });
-  } else {
-    window.setTimeout(initReveals, 60);
+    }
+
+    // 3. Pause background loops when hero scrolls out of view
+    var hero = document.querySelector('.hero');
+    if (hero && 'IntersectionObserver' in window) {
+      var heroObs = new IntersectionObserver(function (entries) {
+        var inView = entries[0] && entries[0].isIntersecting;
+        if (inView) root.removeAttribute('data-kit-hero-offscreen');
+        else root.setAttribute('data-kit-hero-offscreen', '1');
+      }, { threshold: 0.02 });
+      heroObs.observe(hero);
+    }
+
+    // 4. Pause background loops while finger is scrolling
+    var scrollTimer = 0;
+    window.addEventListener('scroll', function () {
+      root.setAttribute('data-kit-scrolling', '1');
+      if (scrollTimer) window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(function () {
+        root.removeAttribute('data-kit-scrolling');
+        scrollTimer = 0;
+      }, 180);
+    }, { passive: true });
   }
 
-  // 3. Pause background loops when hero scrolls out of view
-  var hero = document.querySelector('.hero');
-  if (hero && 'IntersectionObserver' in window) {
-    var heroObs = new IntersectionObserver(function (entries) {
-      var inView = entries[0] && entries[0].isIntersecting;
-      if (inView) root.removeAttribute('data-kit-hero-offscreen');
-      else root.setAttribute('data-kit-hero-offscreen', '1');
-    }, { threshold: 0.02 });
-    heroObs.observe(hero);
-  }
-
-  // 4. Pause background loops while finger is scrolling
-  var scrollTimer = 0;
-  window.addEventListener('scroll', function () {
-    root.setAttribute('data-kit-scrolling', '1');
-    if (scrollTimer) window.clearTimeout(scrollTimer);
-    scrollTimer = window.setTimeout(function () {
-      root.removeAttribute('data-kit-scrolling');
-      scrollTimer = 0;
-    }, 180);
-  }, { passive: true });
-
-  // 5. Startup 2s frame-time self-protection watchdog
+  // 5. Startup 2s frame-time self-protection watchdog (shared by kit & candidate)
   var watchStart = performance.now();
   var lastFrame = watchStart;
   var totalFrames = 0;
@@ -124,9 +127,24 @@
   function tripDegraded(reason) {
     if (tripped) return;
     tripped = true;
-    window.__KIT_DEGRADED = true;
-    window.__KIT_DEGRADED_REASON = reason;
-    root.setAttribute('data-kit-degraded', '1');
+    if (hasKit) {
+      window.__KIT_DEGRADED = true;
+      window.__KIT_DEGRADED_REASON = reason;
+      root.setAttribute('data-kit-degraded', '1');
+    }
+    if (hasCandidate) {
+      window.__CANDIDATE_DEGRADED = true;
+      window.__CANDIDATE_DEGRADED_REASON = reason;
+      root.setAttribute('data-candidate-degraded', '1');
+      if (window.__PREVIEW_CONFIG && window.__PREVIEW_CONFIG.features) {
+        var feats = window.__PREVIEW_CONFIG.features;
+        Object.keys(feats).forEach(function (k) {
+          delete feats[k];
+          root.removeAttribute('data-feat-' + k);
+        });
+      }
+      window.dispatchEvent(new CustomEvent('preview:degraded', { detail: reason }));
+    }
   }
 
   function watchFrame(now) {
