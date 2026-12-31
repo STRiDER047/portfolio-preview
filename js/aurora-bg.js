@@ -1,5 +1,6 @@
 (()=>{
 const mobile=matchMedia('(max-width:820px), (hover:none) and (pointer:coarse)');
+const allowWebgl=()=>!mobile.matches||Boolean(window.__previewHas&&window.__previewHas('webgl'));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const fs=`precision highp float;uniform vec2 r;uniform float t;
@@ -29,14 +30,14 @@ function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms
 function size(){if(!gl)return;const s=.6;c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);if(reduced&&!raf&&!document.hidden)draw(0)}
 function frame(ms){
   raf=0;
-  if(!gl||document.hidden||mobile.matches)return;
+  if(!gl||document.hidden||!allowWebgl())return;
   if(reduced){draw(ms);return}
   draw(ms);raf=requestAnimationFrame(frame);
 }
-function start(){if(!gl||mobile.matches||raf||document.hidden)return;raf=requestAnimationFrame(frame)}
+function start(){if(!gl||!allowWebgl()||raf||document.hidden)return;raf=requestAnimationFrame(frame)}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 function init(){
-  if(gl||mobile.matches)return;
+  if(gl||!allowWebgl())return;
   c=document.createElement('canvas');c.id='aurora-bg';document.body.prepend(c);
   gl=c.getContext('webgl');if(!gl){c.remove();c=null;return}
   pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
@@ -47,7 +48,7 @@ function init(){
   size();if(!reduced)start();
 }
 function destroy(){stop();if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null}
-function sync(){if(mobile.matches)destroy();else init()}
+function sync(){if(!allowWebgl())destroy();else init()}
 addEventListener('resize',()=>{if(gl)size()});
 if(mobile.addEventListener)mobile.addEventListener('change',sync);
 else if(mobile.addListener)mobile.addListener(sync);

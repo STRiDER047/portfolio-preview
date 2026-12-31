@@ -608,9 +608,11 @@
 
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const WORLD_VARS = ['--world-hue', '--world-shift'];
+  const previewHas = (flag) => Boolean(window.__previewHas && window.__previewHas(flag));
+  const allowNebulaScroll = () => !mobileSafeQuery.matches || previewHas('nebula');
 
   function updateWorldTheme(progress) {
-    if (reduceMotionQuery.matches || mobileSafeQuery.matches) {
+    if (reduceMotionQuery.matches || !allowNebulaScroll()) {
       WORLD_VARS.forEach((name) => { if (html.style.getPropertyValue(name)) html.style.removeProperty(name); });
       return;
     }
@@ -624,7 +626,7 @@
     $('#scroll-progress').style.transform = `scaleX(${progress})`;
     $('.scroll-track').setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     $('#nav-shell').classList.toggle('is-scrolled', window.scrollY > 34);
-    if (!mobileSafeQuery.matches) {
+    if (allowNebulaScroll()) {
       const hero = $('.hero');
       const heroDepth = Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero?.offsetHeight || window.innerHeight)));
       html.style.setProperty('--hero-depth', heroDepth.toFixed(3));
@@ -650,7 +652,8 @@
 
   function observeReveals(root = document) {
     const nodes = $$('.reveal:not([data-reveal-bound])', root);
-    if (mobileSafeQuery.matches || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const allowMobileReveals = previewHas('reveals');
+    if ((mobileSafeQuery.matches && !allowMobileReveals) || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       nodes.forEach((node) => node.classList.add('is-visible'));
       return;
     }
@@ -666,6 +669,14 @@
       node.dataset.revealBound = 'true';
       observer.observe(node);
     });
+    if (mobileSafeQuery.matches && allowMobileReveals && nodes.length) {
+      window.setTimeout(() => {
+        nodes.forEach((node) => {
+          node.classList.add('is-visible');
+          observer.unobserve(node);
+        });
+      }, 2500);
+    }
   }
 
   function bindCardSpotlights() {
@@ -752,7 +763,7 @@
     stage.addEventListener('transitionend', updateConnector);
     // Step 7: phones/coarse pointers skip the continuous orbit/connector rAF loop; the connector
     // still refreshes on focus changes, resize and language changes via heroFocusRefresh/heroLayoutRefresh.
-    if (!desktopMotionQuery.matches) return;
+    if (!desktopMotionQuery.matches && !previewHas('orbit')) return;
     const nodes = $$('.orbit-node', stage).map((node, index) => ({
       node, key: node.querySelector('.float-chip')?.dataset.orbit,
       ax: [5.5, 6.5, 4.5, 6][index], ay: [7, 5.5, 8.5, 6.5][index],

@@ -1,7 +1,8 @@
 (()=>{const c=document.getElementById('grid-rise-canvas');if(!c)return;const x=c.getContext('2d');let W,H,cols,rows,mx=.5,my=.5,t=0,raf=0,inView=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobileSafe=matchMedia('(max-width:820px), (hover:none) and (pointer:coarse)').matches;
-const staticFrame=reduced||mobileSafe;
+const allowFooterAnim=!mobileSafe||Boolean(window.__previewHas&&window.__previewHas('footer'));
+const staticFrame=reduced||!allowFooterAnim;
 function tile(cx,cy,w,h,lift,col){x.beginPath();x.moveTo(cx,cy-lift-h/2);x.lineTo(cx+w/2,cy-lift);x.lineTo(cx,cy-lift+h/2);x.lineTo(cx-w/2,cy-lift);x.closePath();x.fillStyle=col;x.fill();x.strokeStyle='rgba(181,140,255,.14)';x.stroke()}
 function draw(){x.clearRect(0,0,W,H);
 const tw=W/cols,th=tw*.5;

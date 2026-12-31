@@ -46,22 +46,71 @@
   </script>
   <script>
     (function () {
-      var preset = 'drift';
+      var BUILD_ID = 'diag-20261231-1';
+      var PRESETS = {
+        'static': [],
+        'nebula': ['nebula'],
+        'hero-aurora': ['hero-aurora'],
+        'lasers': ['lasers'],
+        'webgl': ['webgl'],
+        'glass': ['glass'],
+        'orb': ['orb'],
+        'orbit': ['orbit'],
+        'reveals': ['reveals'],
+        'footer': ['footer'],
+        'micro': ['micro'],
+        'bg': ['webgl', 'nebula', 'hero-aurora'],
+        'content': ['orb', 'orbit', 'lasers', 'reveals', 'footer', 'micro'],
+        'full': ['webgl', 'nebula', 'hero-aurora', 'glass', 'orb', 'orbit', 'lasers', 'reveals', 'footer', 'micro'],
+        'kit': ['kit']
+      };
+      var preset = 'static';
+      var offList = [];
       try {
         var params = new URLSearchParams(window.location.search);
-        if (params.get('safe') === '1') preset = 'static';
-        else if (params.get('preset') === 'static') preset = 'static';
-        else if (params.get('preset') === 'drift') preset = 'drift';
-      } catch (error) { preset = 'static'; }
-      document.documentElement.setAttribute('data-preset', preset);
+        var rawPreset = (params.get('preset') || '').trim().toLowerCase();
+        if (params.get('safe') === '1') {
+          preset = 'static';
+        } else if (Object.prototype.hasOwnProperty.call(PRESETS, rawPreset)) {
+          preset = rawPreset;
+        }
+        var rawOff = (params.get('off') || '').trim().toLowerCase();
+        if (rawOff) {
+          offList = rawOff.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        }
+      } catch (error) {
+        preset = 'static';
+        offList = [];
+      }
+      var active = PRESETS[preset].slice();
+      if (offList.length) {
+        active = active.filter(function (f) { return offList.indexOf(f) === -1; });
+      }
+      var featureSet = {};
+      var root = document.documentElement;
+      root.setAttribute('data-preset', preset);
+      if (offList.length) root.setAttribute('data-off', offList.join(','));
+      for (var i = 0; i < active.length; i += 1) {
+        featureSet[active[i]] = true;
+        root.setAttribute('data-feat-' + active[i], '1');
+      }
+      window.__PREVIEW_CONFIG = {
+        build: BUILD_ID,
+        preset: preset,
+        off: offList,
+        features: featureSet
+      };
+      window.__previewHas = function (flag) {
+        return Boolean(featureSet[flag]);
+      };
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=44">
+  <link rel="stylesheet" href="./css/styles.css?v=45">
   <script defer src="./js/projects-data.js?v=18"></script>
-  <script defer src="./js/app.js?v=32"></script>
+  <script defer src="./js/app.js?v=33"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -255,12 +304,11 @@
 
 <div id="motion-recorder" role="region" aria-label="Preview motion recorder">
   <div class="rec-controls">
-    <button type="button" id="rec-toggle" class="rec-btn rec-toggle">Start</button>
-    <div class="rec-phases" role="group" aria-label="Recording phase">
-      <button type="button" class="rec-btn rec-phase" data-phase="Route" aria-pressed="true">Route</button>
-      <button type="button" class="rec-btn rec-phase" data-phase="Taps" aria-pressed="false">Taps</button>
-      <button type="button" class="rec-btn rec-phase" data-phase="Language" aria-pressed="false">Language</button>
-    </div>
+    <span class="rec-badge" id="rec-badge">static</span>
+    <button type="button" id="rec-auto" class="rec-btn rec-action">Auto</button>
+    <button type="button" id="rec-taps" class="rec-btn rec-action">Taps</button>
+    <button type="button" id="rec-soak" class="rec-btn rec-action">Soak</button>
+    <button type="button" id="rec-stop" class="rec-btn rec-stop" disabled>Stop</button>
   </div>
   <div class="rec-result" id="rec-result" hidden>
     <pre id="rec-summary"></pre>
@@ -268,8 +316,9 @@
   </div>
 </div>
 
-<script src="js/grid-rise.js?v=3"></script>
-<script src="js/aurora-bg.js?v=3"></script>
-<script src="./js/preview-recorder.js?v=1"></script>
+<script src="js/grid-rise.js?v=4"></script>
+<script src="js/aurora-bg.js?v=4"></script>
+<script src="./js/preview-kit.js?v=1"></script>
+<script src="./js/preview-recorder.js?v=2"></script>
 </body>
 </html>
