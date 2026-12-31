@@ -3,7 +3,7 @@ const mobile=matchMedia('(max-width:820px), (hover:none) and (pointer:coarse)');
 const allowWebgl=()=>!mobile.matches||Boolean(window.__previewHas&&window.__previewHas('webgl'));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
-const fs=`precision highp float;uniform vec2 r;uniform float t;
+const fs=`precision highp float;uniform vec2 r;uniform float t;uniform float s;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -19,13 +19,13 @@ vec3 aurora=mix(vec3(.35,.22,.85),vec3(.72,.48,1.),uv.x);
 aurora=mix(aurora,vec3(.95,.42,.72),smoothstep(.65,1.,uv.x)*.35);
 col+=aurora*bands*.15;
 float stars=step(.9985,hash(floor(gl_FragCoord.xy/2.)));
-col+=stars*.35;
+col+=stars*.35*s;
 float vig=smoothstep(1.25,.35,length(uv-vec2(.5,.45)));
 col*=mix(.72,1.,vig);
 gl_FragColor=vec4(col,1.);}`;
-let c=null,gl=null,pr=null,uR=null,uT=null,raf=0,frozen=false;
+let c=null,gl=null,pr=null,uR=null,uT=null,uS=null,raf=0,frozen=false;
 function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
-function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.uniform1f(uS,mobile.matches?0.:1.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 /* Step 7: phones/coarse pointers use the static CSS backdrop (assets/aurora-mobile.jpg) and never create a WebGL context. Desktop keeps 0.6 scale at full refresh rate and pauses while the tab is hidden. */
 function size(){if(!gl)return;const s=.6;c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);if((reduced||frozen)&&!raf&&!document.hidden)draw(performance.now())}
 function frame(ms){
@@ -38,16 +38,21 @@ function start(){if(!gl||!allowWebgl()||raf||document.hidden||frozen)return;raf=
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 function init(){
   if(gl||!allowWebgl())return;
-  c=document.createElement('canvas');c.id='aurora-bg';document.body.prepend(c);
-  gl=c.getContext('webgl');if(!gl){c.remove();c=null;return}
+  c=document.createElement('canvas');c.id='aurora-bg';
+  const stage=document.getElementById('bg-stage');
+  (stage||document.body).prepend(c);
+  gl=c.getContext('webgl');
+  if(!gl){c.remove();c=null;document.documentElement.setAttribute('data-webgl-fallback','1');return}
+  document.documentElement.removeAttribute('data-webgl-fallback');
   pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  uR=gl.getUniformLocation(pr,'r');uT=gl.getUniformLocation(pr,'t');
+  uR=gl.getUniformLocation(pr,'r');uT=gl.getUniformLocation(pr,'t');uS=gl.getUniformLocation(pr,'s');
+  window.__AURORA_STAR_UNIFORM=mobile.matches?0:1;
   size();if(!reduced&&!frozen)start();
 }
-function destroy(){stop();if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null}
+function destroy(){stop();if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null;uS=null}
 function sync(){if(!allowWebgl())destroy();else init()}
 addEventListener('preview:degraded',()=>{frozen=true;stop();if(gl&&!document.hidden)draw(performance.now());});
 addEventListener('resize',()=>{if(gl)size()});

@@ -760,9 +760,14 @@
     heroLayoutRefresh = () => window.requestAnimationFrame(updateConnector);
     window.addEventListener('resize', updateConnector, { passive: true });
     stage.addEventListener('transitionend', updateConnector);
-    // Step 7: phones/coarse pointers skip the continuous orbit/connector rAF loop; the connector
-    // still refreshes on focus changes, resize and language changes via heroFocusRefresh/heroLayoutRefresh.
-    if (!desktopMotionQuery.matches && !previewHas('orbit')) return;
+    if ('ResizeObserver' in window) {
+      const stageResizeObserver = new ResizeObserver(() => window.requestAnimationFrame(updateConnector));
+      stageResizeObserver.observe(stage);
+      $$('.float-chip', stage).forEach((chip) => stageResizeObserver.observe(chip));
+    }
+    // Step 7: phones/coarse pointers skip the continuous orbit/connector rAF loop; candidate v5
+    // uses the CSS cross grid with zero JS drift transforms on mobile.
+    if (!desktopMotionQuery.matches && (!previewHas('orbit') || previewHas('candidate'))) return;
     const nodes = $$('.orbit-node', stage).map((node, index) => ({
       node, key: node.querySelector('.float-chip')?.dataset.orbit,
       ax: [5.5, 6.5, 4.5, 6][index], ay: [7, 5.5, 8.5, 6.5][index],
