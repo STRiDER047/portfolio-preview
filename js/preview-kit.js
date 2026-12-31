@@ -117,9 +117,10 @@
     }, { passive: true });
   }
 
-  // 5. Startup 2s frame-time self-protection watchdog (shared by kit & candidate)
-  var watchStart = performance.now();
-  var lastFrame = watchStart;
+  // 5. Hardened 2s startup frame-time watchdog (shared by kit & candidate)
+  // Wait for load + two settled rAF frames before measuring so initial page/font/WebGL init doesn't false-trip.
+  var watchStart = 0;
+  var lastFrame = 0;
   var totalFrames = 0;
   var slowFrames = 0;
   var tripped = false;
@@ -136,19 +137,20 @@
       window.__CANDIDATE_DEGRADED = true;
       window.__CANDIDATE_DEGRADED_REASON = reason;
       root.setAttribute('data-candidate-degraded', '1');
-      if (window.__PREVIEW_CONFIG && window.__PREVIEW_CONFIG.features) {
-        var feats = window.__PREVIEW_CONFIG.features;
-        Object.keys(feats).forEach(function (k) {
-          delete feats[k];
-          root.removeAttribute('data-feat-' + k);
-        });
-      }
+      // Never delete static CSS feature flags (data-feat-candidate, chip grid, small orb, baked glow).
+      // CSS [data-candidate-degraded="1"] pauses animations and listeners freeze the shader in place.
       window.dispatchEvent(new CustomEvent('preview:degraded', { detail: reason }));
     }
   }
 
   function watchFrame(now) {
     if (tripped) return;
+    if (watchStart === 0) {
+      watchStart = now;
+      lastFrame = now;
+      window.requestAnimationFrame(watchFrame);
+      return;
+    }
     if (document.visibilityState === 'visible') {
       var delta = now - lastFrame;
       totalFrames += 1;
@@ -165,5 +167,18 @@
       tripDegraded('slow-ratio-' + slowFrames + '/' + totalFrames);
     }
   }
-  window.requestAnimationFrame(watchFrame);
+
+  function beginWatchAfterStableFrame() {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(watchFrame);
+      });
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    beginWatchAfterStableFrame();
+  } else {
+    window.addEventListener('load', beginWatchAfterStableFrame, { once: true });
+  }
 })();

@@ -607,7 +607,7 @@
   }
 
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const WORLD_VARS = ['--world-hue', '--world-shift'];
+  const WORLD_VARS = ['--world-hue'];
   const previewHas = (flag) => Boolean(window.__previewHas && window.__previewHas(flag));
   const allowNebulaScroll = () => !mobileSafeQuery.matches || previewHas('nebula');
 
@@ -617,7 +617,6 @@
       return;
     }
     html.style.setProperty('--world-hue', `${(progress * 34).toFixed(2)}deg`);
-    html.style.setProperty('--world-shift', `${(progress * 240).toFixed(1)}px`);
   }
 
   function updateScrollState() {

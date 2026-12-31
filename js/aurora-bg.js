@@ -23,18 +23,18 @@ col+=stars*.35;
 float vig=smoothstep(1.25,.35,length(uv-vec2(.5,.45)));
 col*=mix(.72,1.,vig);
 gl_FragColor=vec4(col,1.);}`;
-let c=null,gl=null,pr=null,uR=null,uT=null,raf=0;
+let c=null,gl=null,pr=null,uR=null,uT=null,raf=0,frozen=false;
 function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
 function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 /* Step 7: phones/coarse pointers use the static CSS backdrop (assets/aurora-mobile.jpg) and never create a WebGL context. Desktop keeps 0.6 scale at full refresh rate and pauses while the tab is hidden. */
-function size(){if(!gl)return;const s=.6;c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);if(reduced&&!raf&&!document.hidden)draw(0)}
+function size(){if(!gl)return;const s=.6;c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);if((reduced||frozen)&&!raf&&!document.hidden)draw(performance.now())}
 function frame(ms){
   raf=0;
-  if(!gl||document.hidden||!allowWebgl())return;
+  if(!gl||document.hidden||!allowWebgl()||frozen)return;
   if(reduced){draw(ms);return}
   draw(ms);raf=requestAnimationFrame(frame);
 }
-function start(){if(!gl||!allowWebgl()||raf||document.hidden)return;raf=requestAnimationFrame(frame)}
+function start(){if(!gl||!allowWebgl()||raf||document.hidden||frozen)return;raf=requestAnimationFrame(frame)}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 function init(){
   if(gl||!allowWebgl())return;
@@ -45,18 +45,18 @@ function init(){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
   uR=gl.getUniformLocation(pr,'r');uT=gl.getUniformLocation(pr,'t');
-  size();if(!reduced)start();
+  size();if(!reduced&&!frozen)start();
 }
 function destroy(){stop();if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null}
 function sync(){if(!allowWebgl())destroy();else init()}
-addEventListener('preview:degraded',destroy);
+addEventListener('preview:degraded',()=>{frozen=true;stop();if(gl&&!document.hidden)draw(performance.now());});
 addEventListener('resize',()=>{if(gl)size()});
 if(mobile.addEventListener)mobile.addEventListener('change',sync);
 else if(mobile.addListener)mobile.addListener(sync);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stop();return}
   if(!gl)return;
-  if(reduced)draw(performance.now());else start();
+  if(reduced||frozen)draw(performance.now());else start();
 });
 sync();
 })();
