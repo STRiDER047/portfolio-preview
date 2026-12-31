@@ -1231,8 +1231,10 @@ html[data-feat-kit="1"][data-kit-degraded="1"] .orbit-node{animation:none!import
 html[data-feat-kit="1"][data-kit-degraded="1"] body .reveal.kit-reveal-pending{opacity:1!important;transform:none!important;transition:none!important}
 }
 
-/* ===== ?preset=candidate: release candidate (baked hero-aurora, full motion minus hero-aurora, mobile chip & footer fixes) ===== */
-html[data-feat-candidate="1"] .hero-aurora{display:block!important;background:url('../assets/hero-aurora-baked.webp') center top/100% 100% no-repeat;-webkit-mask-image:none!important;mask-image:none!important}
+/* ===== ?preset=candidate: release candidate (baked hero-aurora, full motion minus hero-aurora, mobile chip & footer fixes, zero test UI) ===== */
+html[data-feat-candidate="1"] .hero-aurora{display:block!important;background:url('../assets/hero-aurora-baked.webp') center top/cover no-repeat;-webkit-mask-image:none!important;mask-image:none!important}
+html[data-feat-candidate="1"] #motion-recorder{display:none!important}
+html[data-feat-candidate="1"] body{padding-bottom:0!important}
 html[data-feat-candidate="1"] .hero-aurora .ha-blob,
 html[data-feat-candidate="1"] .hero-aurora .ha-ribbons,
 html[data-feat-candidate="1"] .hero-aurora .ha-vignette{display:none!important;animation:none!important;filter:none!important;mix-blend-mode:normal!important}
@@ -1266,8 +1268,10 @@ html[data-feat-candidate="1"] body #hero-stage .orbit-node-ai .float-chip.is-exp
 html[data-feat-candidate="1"] body #hero-stage .orbit-node-data .float-chip.is-expanded,
 html[data-feat-candidate="1"] body #hero-stage .orbit-node-frontend .float-chip.is-expanded,
 html[data-feat-candidate="1"] body #hero-stage .orbit-node-apps .float-chip.is-expanded{transform:none!important}
-/* Raise Grid Rise footer tiles slightly on mobile without covering footer text/links */
-html[data-feat-candidate="1"] body .grid-rise{height:200px;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 72%,rgba(0,0,0,.38) 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 72%,rgba(0,0,0,.38) 100%)}
+/* Raise Grid Rise tiles further on mobile behind the contact section without covering/crowding cards or text */
+html[data-feat-candidate="1"] body .contact-section{position:relative;z-index:2}
+html[data-feat-candidate="1"] body .site-footer{overflow:visible;z-index:1}
+html[data-feat-candidate="1"] body .grid-rise{height:520px;margin-top:-320px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.55) 28%,#000 58%,#000 84%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.55) 28%,#000 58%,#000 84%,rgba(0,0,0,.35) 100%)}
 html[data-feat-candidate="1"] body .site-footer .footer-inner{margin-top:-44px;padding-block:0 26px}
 }
 @media(max-width:360px){

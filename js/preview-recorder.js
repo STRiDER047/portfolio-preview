@@ -15,6 +15,8 @@
 
   var mobileUi = window.matchMedia('(max-width:620px) and (hover:none) and (pointer:coarse)').matches;
   var cfg = window.__PREVIEW_CONFIG || { build: 'unknown', preset: 'static', off: [] };
+  // Candidate preset runs cleanly with zero diagnostic tools / recorder UI / extra timers or rAF loops.
+  if (cfg.preset === 'candidate') return;
 
   var PHASES = ['Load', 'Top', 'Scroll', 'Footer', 'Taps', 'Soak'];
   var records = {};
