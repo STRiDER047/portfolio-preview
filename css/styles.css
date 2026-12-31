@@ -4,6 +4,14 @@
 @font-face{font-family:Yamama;src:url('../assets/fonts/yamama/yamama_Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:Yamama;src:url('../assets/fonts/yamama/yamama_ExtraBold.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
 @font-face{font-family:Yamama;src:url('../assets/fonts/yamama/yamama_Black.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/inter/inter-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('../assets/fonts/inter/inter-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/inter/inter-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/jetbrains-mono/jetbrains-mono-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('../assets/fonts/jetbrains-mono/jetbrains-mono-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url('../assets/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url('../assets/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url('../assets/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   color-scheme:dark;
   --canvas:#08070D;--canvas-soft:#0f0d19;--glass:rgba(24,20,38,.56);--glass-strong:rgba(22,18,36,.84);
@@ -1041,7 +1049,7 @@ html:not([data-feat-glass="1"]) body .work-section .project-card.publication-car
 @media(max-width:820px),(hover:none) and (pointer:coarse){
 html:not([data-feat-reveals="1"]):not([data-feat-kit="1"]) body .reveal,
 html:not([data-feat-reveals="1"]):not([data-feat-kit="1"]) body.motion-ready .reveal:not(.is-visible){opacity:1!important;transform:none!important;transition:none!important}
-html:not([data-feat-webgl="1"]) .mobile-aurora,html[data-webgl-fallback="1"] .mobile-aurora{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;background:#08070d url('../assets/aurora-mobile.jpg') center/cover no-repeat}
+html:not([data-feat-webgl="1"]) .mobile-aurora,html[data-webgl-fallback="1"] .mobile-aurora,html[data-feat-webgl="1"]:not([data-aurora-ready="1"]) .mobile-aurora{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;background:#08070d url('../assets/aurora-mobile.jpg') center/cover no-repeat}
 html:not([data-feat-webgl="1"]) #aurora-bg{display:none!important}
 html:not([data-feat-nebula="1"]) .ambient,
 html:not([data-feat-nebula="1"]) .grain{display:none!important}
@@ -1244,7 +1252,7 @@ html[data-feat-candidate="1"] #motion-recorder{display:none!important}
 html[data-feat-candidate="1"] body{padding-bottom:0!important}
 
 @media(max-width:820px),(hover:none) and (pointer:coarse){
-html[data-feat-candidate="1"] .hero-aurora{background-size:cover;background-position:72% top}
+html[data-feat-candidate="1"] .hero-aurora{background-image:url('../assets/hero-aurora-mobile.webp?v=1');background-size:cover;background-position:center top}
 html[data-candidate-degraded="1"] .ambient,
 html[data-candidate-degraded="1"] .hero .orb-halo,
 html[data-candidate-degraded="1"] .hero .orb-core,

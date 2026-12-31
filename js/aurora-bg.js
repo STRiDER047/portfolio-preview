@@ -23,9 +23,9 @@ col+=stars*.35*s;
 float vig=smoothstep(1.25,.35,length(uv-vec2(.5,.45)));
 col*=mix(.72,1.,vig);
 gl_FragColor=vec4(col,1.);}`;
-let c=null,gl=null,pr=null,uR=null,uT=null,uS=null,raf=0,frozen=false;
+let c=null,gl=null,pr=null,uR=null,uT=null,uS=null,raf=0,frozen=false,readyMarked=false;
 function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
-function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.uniform1f(uS,mobile.matches?0.:1.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function draw(ms){gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,reduced?8:ms*.001);gl.uniform1f(uS,mobile.matches?0.:1.);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(!readyMarked){readyMarked=true;document.documentElement.setAttribute('data-aurora-ready','1')}}
 /* Step 7: phones/coarse pointers use the static CSS backdrop (assets/aurora-mobile.jpg) and never create a WebGL context. Desktop keeps 0.6 scale at full refresh rate and pauses while the tab is hidden. */
 function size(){if(!gl)return;const s=.6;c.width=innerWidth*s;c.height=innerHeight*s;gl.viewport(0,0,c.width,c.height);if((reduced||frozen)&&!raf&&!document.hidden)draw(performance.now())}
 function frame(ms){
@@ -52,7 +52,7 @@ function init(){
   window.__AURORA_STAR_UNIFORM=mobile.matches?0:1;
   size();if(!reduced&&!frozen)start();
 }
-function destroy(){stop();if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null;uS=null}
+function destroy(){stop();readyMarked=false;document.documentElement.removeAttribute('data-aurora-ready');if(c){c.remove();c=null}gl=null;pr=null;uR=null;uT=null;uS=null}
 function sync(){if(!allowWebgl())destroy();else init()}
 addEventListener('preview:degraded',()=>{frozen=true;stop();if(gl&&!document.hidden)draw(performance.now());});
 addEventListener('resize',()=>{if(gl)size()});
@@ -63,5 +63,5 @@ document.addEventListener('visibilitychange',()=>{
   if(!gl)return;
   if(reduced||frozen)draw(performance.now());else start();
 });
-sync();
+requestAnimationFrame(()=>requestAnimationFrame(sync));
 })();

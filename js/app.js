@@ -47,7 +47,7 @@
   const techSvg = (label) => `<svg viewBox="0 0 24 24" aria-hidden="true">${techPaths[techKey(label)] || techPaths.prompt}</svg>`;
   const techBadge = (label, variant = 'project') => `<span class="tech-badge ${variant}-tech-badge" data-tech="${techKey(label)}"><bdi class="tech-label" dir="ltr">${escapeHtml(label)}</bdi><span class="tech-medallion" aria-hidden="true">${techSvg(label)}</span></span>`;
 
-  function applyLanguage(next = lang) {
+  function applyLanguage(next = lang, opts = {}) {
     const activeSectionId = $('.nav-link.is-active')?.dataset.section;
     const activeSection = activeSectionId ? document.getElementById(activeSectionId) : null;
     const activeSectionTop = activeSection?.getBoundingClientRect().top;
@@ -76,11 +76,19 @@
     document.title = lang === 'ar' ? 'فارس يحيى غزواني — أعمال مختارة' : 'Faris Yahya Ghazwani — Selected Work';
     storageSet('faris_creative_language', lang);
     renderHeroName();
-    renderProjects();
-    renderSkills();
     renderContactData();
-    if (dialog?.open && currentProjectId) renderCase(currentProjectId);
-    isolateArabicNumbers();
+    const finishBelowFold = () => {
+      renderProjects();
+      renderSkills();
+      if (dialog?.open && currentProjectId) renderCase(currentProjectId);
+      isolateArabicNumbers();
+      if (opts.deferBelowFold) updateScrollState();
+    };
+    if (opts.deferBelowFold) {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(finishBelowFold));
+    } else {
+      finishBelowFold();
+    }
     window.requestAnimationFrame(() => { heroLayoutRefresh?.(); });
     if (preserveActivePosition && window.location.hash === `#${activeSectionId}`) {
       const shiftedTop = activeSection.getBoundingClientRect().top;
@@ -860,7 +868,7 @@
   bindHeroMotion();
   document.body.classList.add('motion-ready');
   observeReveals();
-  applyLanguage(lang);
+  applyLanguage(lang, { deferBelowFold: true });
   if (reduceMotionQuery.addEventListener) reduceMotionQuery.addEventListener('change', updateScrollState);
   else if (reduceMotionQuery.addListener) reduceMotionQuery.addListener(updateScrollState);
   if (mobileSafeQuery.addEventListener) mobileSafeQuery.addEventListener('change', updateScrollState);
